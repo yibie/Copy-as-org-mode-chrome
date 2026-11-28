@@ -13,7 +13,7 @@ You trigger it from the right‑click context menu. Five operations:
 | Menu Item | Action | Output |
 |-----------+--------+--------|
 | *Copy Selection as Org-Mode* | Select text on a page, right‑click → copy | Org-mode formatted text in clipboard |
-| *Save Page as Org-Mode* | Right‑click anywhere on the page | =.org= file downloaded |
+| *Save Page as Org-Mode* | Right‑click anywhere on the page | =.org= file saved to your default folder |
 | *Save Page as Org-Mode (With Images)* | Right‑click anywhere on the page | =.org= file + all images saved to a folder |
 | *Copy Link as Org-Mode* | Right‑click a hyperlink | =[[url][text]]= in clipboard |
 | *Copy Page URL as Org-Mode Link* | Right‑click the page background | =[[url][title]]= in clipboard |
@@ -181,16 +181,22 @@ Open the extension options page (click the extension icon → Options…, or rig
 | Notification style | In‑page toast notification vs. system notification |
 | Image path prefix | How image paths are written in the Org file (e.g. =./images/=) |
 
-** How to Save a Page with Images
+** Default Save Folder
 
-The "Save Page as Org-Mode (With Images)" option downloads all page images to
-a folder alongside the Org file:
+Both Save options write into one default folder, which you pick once:
 
-1. Right‑click → *Save Page as Org-Mode (With Images)*
-2. A new tab opens → click *Select Folder & Save*
-3. Pick any folder (e.g. =~/Documents/Notes=)
-4. Grant file‑edit permission when the browser prompts you
-5. Done — the =.org= file creates an =images/= subfolder automatically
+1. The first time you save, a tab opens → click *Select Folder & Save*
+2. Pick any folder (e.g. =~/Documents/Notes=) and grant file‑edit permission
+3. Next saves go straight into that folder; the tab closes by itself
+4. If Chrome no longer remembers the permission (for example after a restart),
+   the tab shows *Save to "<folder>"* — one click grants it again. Choosing
+   *Allow on every visit* in Chrome's prompt avoids this
+5. To change folders, click *Choose Another Folder…* in the save tab
+
+An existing file with the same name is never replaced silently: the tab asks
+before overwriting. With images, an =images/= subfolder is created next to the
+=.org= file. Browsers without the File System Access API get the Save As dialog
+for the =.org= file (or a ZIP with images) instead.
 
 *** Brave users
 

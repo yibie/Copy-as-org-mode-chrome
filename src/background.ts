@@ -554,18 +554,11 @@ async function savePageAsOrg(tabId: number, page?: SavedPage) {
 
     finalContent += `\n${content}`;
 
-    // 使用 data URL
-    const dataUrl = 'data:text/org;charset=utf-8;base64,' + btoa(unescape(encodeURIComponent(finalContent)));
-
     const filename = orgFilename(title, author || '', keywordList);
 
-    await chrome.downloads.download({
-      url: dataUrl,
-      filename: filename,
-      saveAs: true // Let user pick location
-    });
-
-    // Images download block removed
+    // The save page writes into the remembered default folder. The downloads API
+    // cannot: its Save As dialog always opens in the Downloads folder.
+    await openSavePage(tabId, { title, filename, content: finalContent, images: [] });
 
   } catch (err: unknown) {
     console.error('Failed to save page:', err);
@@ -586,6 +579,33 @@ async function purgeStaleSaveData() {
     return m && now - Number(m[1]) > SAVE_DATA_MAX_AGE_MS;
   });
   if (stale.length > 0) await chrome.storage.local.remove(stale);
+}
+
+interface SaveData {
+  title: string
+  filename: string
+  content: string
+  images: { filename: string, base64: string }[]
+}
+
+// Both Save actions write through dist/save_folder.html, the only place that
+// can use the File System Access API and the remembered default folder.
+async function openSavePage(tabId: number, data: SaveData) {
+  const dataId = `save_folder_${Date.now()}`;
+  try {
+    await purgeStaleSaveData();
+    await chrome.storage.local.set({ [dataId]: data });
+  } catch (e: any) {
+    console.error("Storage set failed", e);
+    showBgNotification('Error', `Failed to prepare data (likely too large): ${e.message}`);
+    return;
+  }
+  // Open next to the source tab so closing the save page returns focus to it.
+  const source = await chrome.tabs.get(tabId).catch(() => undefined);
+  await chrome.tabs.create({
+    url: `dist/save_folder.html?id=${dataId}`,
+    ...(source ? { openerTabId: tabId, index: source.index + 1, windowId: source.windowId } : {}),
+  });
 }
 
 async function savePageAsOrgFolder(tabId: number, page?: SavedPage) {
@@ -787,24 +807,13 @@ async function savePageAsOrgFolder(tabId: number, page?: SavedPage) {
 
     const filename = orgFilename(result.title, result.author || '', keywordList);
 
-    // 5. Store Data
-    const dataId = `save_folder_${Date.now()}`;
-    const storageData = {
+    // 5. Hand over to the save page
+    await openSavePage(tabId, {
         title: result.title,
         filename: filename,
         content: finalContent,
         images: imagesData
-    };
-
-    try {
-        await purgeStaleSaveData();
-        await chrome.storage.local.set({ [dataId]: storageData });
-        // 6. Open Helper Page
-        chrome.tabs.create({ url: `dist/save_folder.html?id=${dataId}` });
-    } catch (e: any) {
-        console.error("Storage set failed", e);
-        showBgNotification('Error', `Failed to prepare data (likely too large): ${e.message}`);
-    }
+    });
 
   } catch (err: unknown) {
     console.error('Failed to save page:', err);
