@@ -1,6 +1,6 @@
 # Plan: 默认保存目录
 
-依据：`spec_default-save-dir_20261120.md`
+依据：`DONE-SPEC-default-save-dir_20261120.md`
 
 ## Milestones
 - M1 保存页支持默认文件夹自动写入、同名保护、换文件夹（task018）
