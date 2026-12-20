@@ -8,7 +8,7 @@ A Chrome port of [[https://addons.mozilla.org/en-US/firefox/addon/copy-as-org-mo
 This extension turns any web page into clean [[https://orgmode.org/][Org-mode]] text — the markup
 language used by Emacs Org-mode, [[https://logseq.com/][Logseq]], and many note‑taking tools.
 
-You trigger it from the right‑click context menu. Five operations:
+You trigger it from the right‑click context menu. Seven operations:
 
 | Menu Item | Action | Output |
 |-----------+--------+--------|
@@ -17,9 +17,11 @@ You trigger it from the right‑click context menu. Five operations:
 | *Save Page as Org-Mode (With Images)* | Right‑click anywhere on the page | =.org= file + all images saved to a folder |
 | *Copy Link as Org-Mode* | Right‑click a hyperlink | =[[url][text]]= in clipboard |
 | *Copy Page URL as Org-Mode Link* | Right‑click the page background | =[[url][title]]= in clipboard |
+| *Copy Link as Title + URL* | Right‑click a hyperlink | link text on one line, bare URL on the next |
+| *Copy Page as Title + URL* | Right‑click the page background | page title on one line, bare URL on the next |
 
 Click the extension's toolbar icon for the same page actions in a menu: Copy
-Selection, Copy Page as Org-Mode Link, both Save options, Reader View, and
+Selection, Copy Page as Org-Mode Link, Copy Page as Title + URL, both Save options, Reader View, and
 Options. On pages where the extension cannot run (=chrome://= pages, the Web
 Store), the page actions are greyed out.
 

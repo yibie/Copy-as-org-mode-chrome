@@ -18,6 +18,7 @@ export type my_msg_t = 'showBgNotification' | 'showInPageNotification' | 'copySt
 export const PAGE_ACTIONS = [
     { id: 'copy-selection-as-org-mode', title: 'Copy Selection as Org-Mode' },
     { id: 'copy-current-page-url-as-org-mode', title: 'Copy Page as Org-Mode Link' },
+    { id: 'copy-page-as-title-and-url', title: 'Copy Page as Title + URL' },
     { id: 'save-page-as-org', title: 'Save Page as Org-Mode' },
     { id: 'save-page-as-org-folder', title: 'Save Page as Org-Mode (With Images)' },
     { id: 'toggle-reader-mode', title: 'Reader View' },

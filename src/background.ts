@@ -32,6 +32,7 @@ import { Readability } from '@mozilla/readability';
 import TurndownService from "./html2org/turndown";
 import { html2org } from './html2org';
 import { cleanMetaText, orgFilename } from './org-filename'
+import { titleAndUrl } from './title-and-url'
 
 
 /** This can be modify */
@@ -81,6 +82,13 @@ chrome.runtime.onInstalled.addListener(() => {
     });
 
     chrome.contextMenus.create({
+      id: "copy-link-as-title-and-url",
+      title: "Copy Link as Title + URL",
+      contexts: ["link"],
+      documentUrlPatterns: PAGE_URL_PATTERNS,
+    });
+
+    chrome.contextMenus.create({
       id: "copy-selection-as-org-mode",
       title: "Copy Selection as Org-Mode",
       contexts: ["selection"],
@@ -90,6 +98,13 @@ chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({
       id: "copy-current-page-url-as-org-mode",
       title: "Copy Page as Org-Mode Link",
+      contexts: ["page"],
+      documentUrlPatterns: PAGE_URL_PATTERNS,
+    });
+
+    chrome.contextMenus.create({
+      id: "copy-page-as-title-and-url",
+      title: "Copy Page as Title + URL",
       contexts: ["page"],
       documentUrlPatterns: PAGE_URL_PATTERNS,
     });
@@ -161,6 +176,7 @@ async function runPageAction(action: page_action_t, tab: chrome.tabs.Tab | undef
     switch (action) {
       case 'copy-selection-as-org-mode': return await copySelectionAsOrgMode(tab.id);
       case 'copy-current-page-url-as-org-mode': return await copyPageLinkAsOrgMode(tab);
+      case 'copy-page-as-title-and-url': return await copyPageAsTitleAndUrl(tab);
       case 'save-page-as-org': return await savePageAsOrg(tab.id);
       case 'save-page-as-org-folder': return await savePageAsOrgFolder(tab.id);
       case 'toggle-reader-mode': return await toggleReaderMode(tab);
@@ -177,6 +193,34 @@ async function copyPageLinkAsOrgMode(tab: chrome.tabs.Tab): Promise<void> {
     throw new Error('Cannot get page information');
   }
   await bgCopyToClipboard(`[[${tab.url}][${tab.title}]]`, `<a href="${tab.url}">${tab.title}</a>`);
+}
+
+async function copyPageAsTitleAndUrl(tab: chrome.tabs.Tab): Promise<void> {
+  if (!tab.url) {
+    throw new Error('Cannot get page information');
+  }
+  const { org, html } = titleAndUrl(tab.title ?? '', tab.url);
+  await bgCopyToClipboard(org, html);
+}
+
+async function copyLinkAsTitleAndUrl(info: chrome.contextMenus.OnClickData, tabId: number): Promise<void> {
+  try {
+    if (!await canExecuteScript(tabId)) {
+      throw new Error('Cannot execute script on this page');
+    }
+    if (!info.linkUrl) {
+      throw new TypeError('Missing link information');
+    }
+    const linkUrl = STORAGE.decodeUri ? exceptionSafeDecodeURI(info.linkUrl) : info.linkUrl;
+    // Chrome gives no linkText for an image link; titleAndUrl then falls back to the url
+    const linkText = (info as chrome.contextMenus.OnClickData & { linkText?: string }).linkText ?? '';
+    const { org, html } = titleAndUrl(linkText, linkUrl);
+    await bgCopyToClipboard(org, html);
+  } catch (err: unknown) {
+    console.error('Failed to process link:', err);
+    const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+    showBgNotification('Error', `Failed to copy link: ${errorMessage}`);
+  }
 }
 
 async function copyLinkAsOrgMode(info: chrome.contextMenus.OnClickData, tabId: number): Promise<void> {
@@ -217,6 +261,8 @@ chrome.contextMenus.onClicked.addListener(async (info: chrome.contextMenus.OnCli
   if (!tab?.id) return;
   if (info.menuItemId === "copy-link-as-org-mode") {
     await copyLinkAsOrgMode(info, tab.id);
+  } else if (info.menuItemId === "copy-link-as-title-and-url") {
+    await copyLinkAsTitleAndUrl(info, tab.id);
   } else if (isPageAction(info.menuItemId)) {
     await runPageAction(info.menuItemId, tab);
   }
