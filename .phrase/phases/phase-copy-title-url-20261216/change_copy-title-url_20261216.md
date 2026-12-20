@@ -9,4 +9,5 @@
 - Modify `src/common.ts`：`PAGE_ACTIONS` 增加 `copy-page-as-title-and-url`，工具栏弹出菜单随之多一项。
 - Modify `README.org`：操作表增加两行，工具栏说明补上新项。
 - 验证：`npm test` 76 pass，`npm run build` 通过，`tsc --noEmit` 改动文件无报错。2026-12-19 用户在浏览器中确认通过，task019 标记完成。
+- 发布：版本 1.7.0 → 1.8.0（`package.json`、`manifest.json`、README Changelog 与安装步骤）。
 - 行为变化 / 风险：只新增入口，现有复制格式不变。

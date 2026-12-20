@@ -1,6 +1,6 @@
 {
   "name": "copy-as-org-mode",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Copy selected text as Org-Mode format",
   "main": "dist/index.js",
   "dependencies": {
