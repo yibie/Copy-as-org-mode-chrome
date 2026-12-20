@@ -1,8 +1,8 @@
-# Changes: phase-copy-title-url-20261216
+# Changes: DONE-phase-copy-title-url-20261216
 
 ## 2026-12-16 · task019
 
-- Add phase 文档：`spec_` / `plan_` / `task_copy-title-url_20261216.md`。
+- Add phase 文档：`spec_` / `plan_` / `task_copy-title-url_20261216.md`（结项后更名为 `DONE-*`）。
 - Add `src/title-and-url.ts`：`titleAndUrl(title, url)` 返回 `{ org: "标题\nURL", html }`；标题空白合并成一行，标题为空时用 URL；HTML 转义。
 - Add `test/title-and-url.test.ts`：4 个用例。
 - Modify `src/background.ts`：新增右键菜单 `copy-link-as-title-and-url`（`copyLinkAsTitleAndUrl`，遵循 `decodeUri` 设置）与 `copy-page-as-title-and-url`（`copyPageAsTitleAndUrl`，经 `runPageAction`）。
