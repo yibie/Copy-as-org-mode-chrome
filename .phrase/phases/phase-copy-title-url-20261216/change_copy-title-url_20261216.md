@@ -10,4 +10,5 @@
 - Modify `README.org`：操作表增加两行，工具栏说明补上新项。
 - 验证：`npm test` 76 pass，`npm run build` 通过，`tsc --noEmit` 改动文件无报错。2026-12-19 用户在浏览器中确认通过，task019 标记完成。
 - 发布：版本 1.7.0 → 1.8.0（`package.json`、`manifest.json`、README Changelog 与安装步骤）。
+- 发布：2026-12-20 GitHub Release `v1.8.0`（含 task019），附 `copy-as-org-mode-v1.8.0.zip`。
 - 行为变化 / 风险：只新增入口，现有复制格式不变。
